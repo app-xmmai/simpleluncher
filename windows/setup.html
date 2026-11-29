@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SimpleLauncher Setup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0c1011;--s:#151b1c;--line:#263032;--tx:#eef5f2;--mu:#98a8a3;--ac:#3ddc84;--on:#04210f;--bad:#ff7a70}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(closest-side at 50% 30%,rgba(61,220,132,.14),transparent 70%),var(--bg)}
+.box{width:min(420px,92vw);text-align:center}
+.box img{width:84px;height:84px;border-radius:16px;image-rendering:auto;margin-bottom:18px}
+h1{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
+.step{color:var(--mu);min-height:23px;margin-bottom:18px}
+.bar{height:10px;border-radius:99px;background:var(--s);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a8f57,var(--ac));border-radius:99px;transition:width .25s}
+.det{color:var(--mu);font-size:13px;margin-top:10px;min-height:20px}
+.err{color:var(--bad);font-size:13.5px;margin-top:14px;display:none;word-break:break-word}
+.btns{margin-top:16px;display:none;gap:10px;justify-content:center}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 20px;cursor:pointer;background:var(--ac);color:var(--on)}
+button.alt{background:var(--s);color:var(--tx);border:1px solid var(--line)}
+.foot{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#5d6d68;font-size:12px}
+</style></head><body>
+<div class="box">
+<img src="/icon.png" alt="">
+<h1 id="t">Setting up SimpleLauncher</h1>
+<div class="step" id="s">Getting ready…</div>
+<div class="bar"><i id="b"></i></div>
+<div class="det" id="d">This only happens the first time.</div>
+<div class="err" id="e"></div>
+<div class="btns" id="x"><button id="r">Try again</button><button class="alt" id="c">Close</button></div>
+</div>
+<div class="foot">SimpleLauncher · XMM-AI Corporation</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+async function tick(){
+  try{
+    var r=await fetch("/status",{cache:"no-store"}),j=await r.json();
+    $("s").textContent=j.step||"";$("d").textContent=j.detail||"";$("b").style.width=Math.max(0,Math.min(100,j.pct))+"%";
+    if(j.err){$("t").textContent="Setup could not finish";$("e").style.display="block";$("e").textContent=j.err;$("x").style.display="flex";$("d").textContent=""}
+    else{$("t").textContent=j.done?"All set":"Setting up SimpleLauncher";$("e").style.display="none";$("x").style.display="none"}
+  }catch(e){}
+  setTimeout(tick,300);
+}
+$("r").onclick=function(){fetch("/retry",{method:"POST"})};
+$("c").onclick=function(){window.close()};
+tick();
+</script></body></html>
