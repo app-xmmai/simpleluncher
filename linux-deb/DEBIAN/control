@@ -1,0 +1,13 @@
+Package: simplelauncher
+Version: 1.6.0
+Replaces: xmm-launcher
+Conflicts: xmm-launcher
+Section: games
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.9), python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0, xdg-utils
+Maintainer: XMM AI Corporation <noreply@xmm-ai.local>
+Description: SimpleLauncher - lightweight Minecraft launcher
+ Minecraft launcher with CurseForge integration (Fabric, Forge, NeoForge,
+ Quilt), Ely.by accounts, modpack import/export and resumable downloads.
+ Copyright (c) XMM AI Corporation

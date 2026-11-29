@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SimpleLauncher</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1214;--rail:#0a0c0e;--s1:#171b1f;--s2:#20262b;--line:#293036;--tx:#f0f4f2;--mu:#8d9a96;--ac:#3ddc84;--ac2:#5cf09d;--on:#04210f;--bad:#ff6f6f;--warn:#f0b45a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);color-scheme:dark;font:14px/1.45 Inter,Ubuntu,Cantarell,"Noto Sans",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bg{position:fixed;inset:0;background:#101417 center/cover no-repeat;transition:opacity .3s}
+#shade{position:fixed;inset:0;background:linear-gradient(rgba(6,8,10,.55),rgba(6,8,10,0) 26%,rgba(6,8,10,0) 58%,rgba(6,8,10,.9))}
+#shade.dim{background:rgba(9,11,13,.86)}
+#app{position:relative;display:grid;grid-template-rows:auto 1fr auto;height:100%}
+#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:12px 16px}
+#who button{display:flex;align-items:center;gap:10px;background:rgba(12,14,16,.72);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px 14px 6px 6px;text-align:left}
+#who button:hover{border-color:var(--ac)}#who b{display:block;font-size:13px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#who small{display:block;color:var(--mu);font-size:11px}
+.av{width:32px;height:32px;border-radius:8px;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:800;flex:none}
+#nav{display:flex;flex-direction:column;align-items:center;gap:6px}
+.strip{display:flex;gap:6px;padding:5px;background:rgba(230,236,240,.16);border:1px solid rgba(255,255,255,.14);border-radius:12px}
+.slot{height:38px;min-width:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0;background:rgba(12,14,16,.65);border:2px solid transparent;overflow:hidden}
+.slot:hover{border-color:rgba(255,255,255,.4)}.slot.on{border-color:var(--ac);padding:0 12px 0 0}
+.slot i{width:34px;height:34px;background:center/cover;display:block}.slot b{font-size:12px;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.links{display:flex;gap:2px;padding:3px;background:rgba(12,14,16,.72);border-radius:10px}
+.nav{padding:5px 14px;border-radius:7px;color:#c9d3d0;font-size:12.5px;font-weight:600}.nav:hover{color:#fff;background:rgba(255,255,255,.08)}.nav.on{color:#fff;box-shadow:inset 0 -2px 0 var(--ac);background:rgba(255,255,255,.1)}
+#tools{display:flex;justify-content:flex-end;gap:8px}
+.tool{width:40px;height:40px;border-radius:10px;background:rgba(12,14,16,.72);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;position:relative}.tool:hover,.tool.on{border-color:var(--ac);color:var(--ac)}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--ac);color:var(--on);border-radius:99px;font-size:10px;font-weight:800;min-width:16px;padding:0 4px;text-align:center}
+main{overflow:auto;padding:14px 28px 32px;min-height:0}
+main.in{animation:in .16s ease-out}@keyframes in{from{opacity:0;transform:translateY(5px)}}
+main.home{padding:0;display:flex;flex-direction:column}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:300px}
+.mark{text-align:center;margin-bottom:14px;max-width:90%}.mark h1{font-size:clamp(32px,5vw,54px);font-weight:900;letter-spacing:1px;text-transform:uppercase;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.45),0 8px 28px rgba(0,0,0,.65)}
+.mark p{margin-top:6px;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:12px;text-shadow:0 2px 8px #000}
+.note{display:flex;align-items:center;gap:12px;background:rgba(12,14,16,.8);border:1px dashed #3f6e55;border-radius:10px;padding:6px 8px 6px 14px;margin-bottom:12px;font-size:12.5px}
+.playbar{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 24px}
+.pick{justify-self:end;position:relative;min-width:0}.side{justify-self:start;display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:10px;background:rgba(12,14,16,.8);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 12px 6px 6px;text-align:left;width:230px;max-width:100%}.chip:hover{border-color:var(--ac)}
+.chip i{width:34px;height:34px;border-radius:6px;background:center/cover;flex:none}.chip span{flex:1;min-width:0}.chip b,.chip small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip small{color:var(--mu);font-size:11px}
+.menu{position:absolute;bottom:calc(100% + 8px);right:0;width:280px;max-height:260px;overflow:auto;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:6px;z-index:15;box-shadow:0 20px 44px rgba(0,0,0,.6)}
+.menu button{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:8px}.menu button:hover{background:rgba(255,255,255,.08)}.menu button.on{background:var(--ac);color:var(--on)}
+.play{min-width:240px;padding:15px 36px;border-radius:6px;font-size:20px;font-weight:900;letter-spacing:2px;text-transform:uppercase;background:#0f8a45;border:2px solid #07130c;color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -5px 0 rgba(0,0,0,.28),0 10px 28px rgba(0,0,0,.5)}
+.play:hover{background:#13a553}.play:active{transform:translateY(2px)}.play.stop{background:#a83b3b}.play[disabled]{background:#2c4a39;pointer-events:none}
+.dots{position:absolute;right:18px;top:50%;display:flex;flex-direction:column;gap:8px}.dots button{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 1px 4px #000}.dots button.on{background:#fff;transform:scale(1.35)}
+.newsbtn{margin:8px 0 10px;font-size:11px;font-weight:800;letter-spacing:2px;color:#dce5e2}.newsbtn::after{content:"";display:block;width:6px;height:6px;margin:1px auto 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#dock{min-width:0}.dk{display:flex;align-items:center;gap:14px;padding:10px 28px;background:var(--s1);border-top:1px solid var(--line);cursor:pointer}
+.dk b{white-space:nowrap}.dk small{color:var(--mu);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk .prog{width:260px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--s2);border:1px solid var(--line);padding:8px 15px;border-radius:10px;font-weight:600;white-space:nowrap;transition:background .12s,transform .08s}
+.btn:hover{background:#2a3238}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:800}.btn.pri:hover{background:var(--ac2)}
+.btn.bad{color:var(--bad)}.btn.sm{padding:5px 11px;font-size:12.5px}.btn.xl{padding:13px 40px;font-size:17px;border-radius:13px}
+.btn.ico{padding:0;width:48px;height:48px;border-radius:13px}.btn[disabled]{opacity:.55;pointer-events:none}
+.btn svg{width:17px;height:17px}.btn .fill{fill:currentColor;stroke:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none;user-select:text}input:focus{border-color:var(--ac)}
+input[type=range]{padding:0;accent-color:var(--ac);background:none;border:0}
+.hero{position:relative;height:clamp(240px,40vh,330px);border-radius:20px;overflow:hidden;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:28px 32px}
+.hero::after,.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.82),rgba(8,10,12,.15) 70%),linear-gradient(transparent 40%,rgba(8,10,12,.65))}
+.hero>div{position:relative;z-index:1;min-width:0;max-width:100%}
+.hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;font-weight:850;letter-spacing:-.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero p{color:#cdd8d4;margin:6px 0 18px}.hb{display:flex;gap:10px;align-items:center}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}.sec h2{font-size:15px}.sec a{font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:14px}
+.grid.one{grid-auto-rows:min-content}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .14s,border-color .14s;position:relative;min-width:0}
+.card:hover{transform:translateY(-3px);border-color:var(--ac)}.card.sel{border-color:var(--ac)}
+.cv{height:108px;background-size:cover;background-position:center;position:relative}.cv::after{background:linear-gradient(transparent 55%,rgba(8,10,12,.55))}
+.cm{display:flex;align-items:center;gap:10px;padding:11px 12px}.cm>div{flex:1;min-width:0}.cm b,.cm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm small{color:var(--mu);font-size:12px}
+.ic{width:36px;height:36px;border-radius:9px;object-fit:cover;flex:none}
+.go{width:38px;height:38px;border-radius:11px;background:var(--ac);color:var(--on);display:grid;place-items:center;flex:none}.go:hover{background:var(--ac2)}.go svg{width:17px;height:17px}.go .fill{fill:currentColor;stroke:none}
+.go.stop{background:var(--bad)}.go[disabled]{background:var(--s2);color:var(--tx);font-size:11px;font-weight:700;pointer-events:none}
+.prog{height:5px;background:var(--s2);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+.cprog{position:absolute;left:0;right:0;bottom:0;border-radius:0}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}.bar input.grow{flex:1;min-width:180px}.bar .sp{margin-left:auto}
+.tabs{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:6px 15px;border-radius:9px;cursor:pointer;color:var(--mu);font-weight:600}.tab:hover{color:var(--tx)}.tab.on{background:var(--ac);color:var(--on);font-weight:800}
+.bar .tabs{margin:0}
+.row{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--s1);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.row img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--s2);flex:none}
+.row .g{flex:1;min-width:0}.row .g b{display:block}.row .g small{color:var(--mu);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.found{border-style:dashed;border-color:#3f6e55}
+.pill{font-size:11px;padding:2px 9px;border-radius:99px;background:var(--s2);color:var(--mu);white-space:nowrap}
+.tip{color:var(--mu);font-size:12.5px;margin-top:18px;user-select:text;overflow-wrap:anywhere}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:660px}.panel .dd .ddb,.panel input:not([type=range]):not([type=checkbox]){background:var(--bg);width:100%}
+.ov{position:fixed;inset:0;background:rgba(3,5,6,.74);display:grid;place-items:center;z-index:20;animation:fade .12s}@keyframes fade{from{opacity:0}}
+.modal{background:var(--s1);border:1px solid var(--line);border-radius:18px;width:min(520px,92vw);max-height:88vh;overflow:auto;padding:24px;animation:pop .16s ease-out;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.modal.wide{width:min(720px,92vw)}.modal h2{margin-bottom:8px;font-size:20px}.modal>p{color:var(--mu);margin-bottom:14px}
+.modal input:not([type=checkbox]){background:var(--bg)}
+.f{display:grid;gap:5px;margin-bottom:13px}.f>span{color:var(--mu);font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.news img{width:100%;height:130px;object-fit:cover;display:block}.news .card>div{padding:11px 13px}.news small{color:var(--mu)}
+.body{line-height:1.65;user-select:text}.body img{max-width:100%;border-radius:8px}.body h1,.body h2,.body h3{margin:14px 0 6px}.body a{color:var(--ac)}.body ul{padding-left:20px}
+.warn{color:var(--warn);font-size:12.5px;margin-top:6px}.err{color:var(--bad);font-size:12.5px;margin-top:4px}
+#toasts{position:fixed;right:20px;bottom:64px;display:grid;gap:8px;z-index:200}
+.toast{background:var(--s2);border:1px solid var(--line);border-left:4px solid var(--ac);padding:11px 15px;border-radius:11px;max-width:400px;animation:in .18s;box-shadow:0 10px 30px rgba(0,0,0,.4)}.toast.err{border-left-color:var(--bad);color:var(--tx);font-size:14px;margin:0}
+.empty{text-align:center;color:var(--mu);padding:56px 0}.empty b{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}.empty .btn{margin:16px 4px 0}
+a.l{color:var(--ac);cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--mu);margin-bottom:14px;cursor:pointer}.chk input{margin-top:3px;accent-color:var(--ac)}
+select{display:none}.dd{position:relative;display:inline-block;min-width:150px}.f .dd{width:100%}
+.ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:9px 12px}.modal .ddb{background:var(--bg)}
+.ddb:hover,.dd.open .ddb{border-color:var(--ac)}.ddb svg{width:15px;height:15px;color:var(--mu)}
+.ddl{display:none;position:absolute;z-index:60;top:calc(100% + 6px);left:0;min-width:100%;max-height:230px;overflow:auto;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 20px 44px rgba(0,0,0,.6)}
+.dd.open .ddl{display:block}.ddo{padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}.ddo:hover{background:rgba(255,255,255,.08)}.ddo.on{background:var(--ac);color:var(--on)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--s2);border-radius:9px}
+body{user-select:none}
+@media(max-width:900px){#top{grid-template-columns:auto 1fr auto}#who small,#who b{display:none}.playbar{grid-template-columns:1fr;justify-items:center}.pick,.side{justify-self:center}}
+@media(max-width:760px){.dk .prog{width:110px}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="bg"></div><div id="shade"></div>
+<div id="app"><header id="top"><div id="who"></div><nav id="nav"></nav><div id="tools"></div></header><main id="main"></main><div id="dock"></div></div>
+<div id="modal"></div><div id="toasts"></div>
+<script>
+const T="__TOKEN__",$=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(p,o={}){const r=await fetch("/api"+p,{method:o.m||(o.b?"POST":"GET"),headers:{"X-Token":T,"Content-Type":"application/json"},body:o.b?JSON.stringify(o.b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j}
+const toast=(m,e)=>{const t=document.createElement("div");t.className="toast"+(e?" err":"");t.textContent=m;$("#toasts").append(t);setTimeout(()=>t.remove(),5000)};
+const run=async(f)=>{try{return await f()}catch(e){toast(e.message,1)}};
+
+const PLAIN="linear-gradient(135deg,#1d3a33,#101417 55%,#182630)";
+const artUrl=a=>`url(/${a.bundled?"bundled":"art"}/${a.file}?t=${T}&v=1.6)`;
+const slides=()=>{const b=S.art.filter(a=>a.bundled);return b.length?b:S.art.slice(0,1)};
+function artFor(seed,version){if(!S.art.length)return PLAIN;const m=version&&S.art.find(a=>a.version===version);if(m)return artUrl(m);
+let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;return artUrl(S.art[h%S.art.length])}
+async function pickFile(accept){return new Promise(r=>{const i=document.createElement("input");i.type="file";i.accept=accept||"";i.onchange=()=>r(i.files[0]);i.click()})}
+async function upload(f){const r=await fetch("/api/upload?name="+encodeURIComponent(f.name),{method:"POST",headers:{"X-Token":T},body:f});return (await r.json()).path}
+
+
+const S={slide:0,art:[],custom:null,menu:false,page:"home",id:null,tab:"content",inst:[],jobs:[],running:[],acc:{list:[],active:null},set:{},vers:[],found:[],skins:false,gdir:"",cat:null,vq:"",vn:24,lq:"",lf:"all",br:{kind:"mods",inst:"",q:"",ver:"",loader:"",sort:2,idx:0},items:[],total:0};
+const P={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',library:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',browse:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',news:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',downloads:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/>',play:'<path class="fill" d="M7 4.5v15l12.5-7.5z"/>',stop:'<rect class="fill" x="6" y="6" width="12" height="12" rx="2"/>',get:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
+const NAMES={home:"Home",library:"Library",browse:"Discover",news:"News",downloads:"Downloads",settings:"Settings",versions:"New game",accounts:"Accounts",instance:"Library"};
+const ext=u=>run(()=>api("/open_url",{b:{url:u}}));
+const active=j=>!["done","cancelled","error"].includes(j.state);
+const instJob=i=>S.jobs.find(j=>j.inst===i.id&&active(j));
+const cap=s=>s==="neoforge"?"NeoForge":s[0].toUpperCase()+s.slice(1);
+const desc=i=>`${cap(i.loader)} ${i.mc}`;
+const recent=()=>[...S.inst].sort((a,b)=>(b.last_played||b.created||0)-(a.last_played||a.created||0));
+const get=id=>S.inst.find(i=>i.id===id);
+const bgOf=i=>i.bg?`url(/f/${i.id}/bg?t=${T}&v=${encodeURIComponent(i.bg)})`:artFor(i.name+i.mc,i.mc);
+const selected=()=>get(S.sel)||recent()[0];
+const act=i=>instJob(i)?"busy":i.running?"kill":i.installed?"play":"upd";
+const cls=()=>S.page==="home"?"home":"";
+function show(html){const m=$("#main");m.className=cls();m.innerHTML=html;void m.offsetWidth;m.classList.add("in");m.scrollTop=0}
+function paint(html){const m=$("#main"),y=m.scrollTop;m.className=cls();m.innerHTML=html;m.scrollTop=y}
+function modal(html,wide){$("#modal").innerHTML=`<div class="ov" data-a="ovc"><div class="modal ${wide?"wide":""}">${html}</div></div>`}
+const closeM=()=>$("#modal").innerHTML="";
+function backdrop(){const c=selected(),home=S.page==="home";
+const img=c&&c.bg?bgOf(c):S.custom?`url(/mybg?t=${T}&v=${encodeURIComponent(S.custom)})`:S.art.length?artUrl(slides()[S.slide%slides().length]):PLAIN;
+const el=$("#bg");if(el.dataset.img!==img){const first=!el.dataset.img;el.dataset.img=img;if(first)el.style.backgroundImage=img;else{el.style.opacity=0;setTimeout(()=>{el.style.backgroundImage=el.dataset.img;el.style.opacity=1},300)}}
+$("#shade").className=home?"":"dim"}
+function chrome(){const n=S.jobs.filter(active).length,cur=S.page==="instance"?"library":S.page,sel=selected();
+const a=S.acc.list.find(x=>x.id===S.acc.active);
+$("#who").innerHTML=`<button data-a="go" data-p="accounts"><span class="av">${a?esc(a.name[0].toUpperCase()):"?"}</span><span><b>${a?esc(a.name):"Sign in"}</b><small>${a?"Ely.by account":"No account"}</small></span></button>`;
+const slots=recent().slice(0,5);if(sel&&!slots.includes(sel))slots[slots.length-1]=sel;
+$("#nav").innerHTML=`<div class="strip">${slots.map(i=>`<button class="slot ${sel===i?"on":""}" data-a="choose" data-p="${i.id}" title="${esc(i.name)}"><i style="background-image:${i.icon?`url(/f/${i.id}/icon?t=${T}&v=${encodeURIComponent(i.icon)})`:bgOf(i)}"></i>${sel===i?`<b>${esc(i.name)}</b>`:""}</button>`).join("")}<button class="slot" data-a="go" data-p="versions" title="New game">${ic("plus")}</button></div><div class="links">${[["home","Play"],["library","Library"],["versions","Versions"],["browse","Discover"],["news","News"]].map(([k,l])=>`<button class="nav ${cur===k?"on":""}" data-a="go" data-p="${k}">${l}</button>`).join("")}</div>`;
+$("#tools").innerHTML=["downloads","settings"].map(k=>`<button class="tool ${cur===k?"on":""}" data-a="go" data-p="${k}" title="${NAMES[k]}">${ic(k)}${k==="downloads"&&n?`<span class="badge">${n}</span>`:""}</button>`).join("");
+backdrop();dock()}
+function dock(){const j=S.jobs.find(active),d=$("#dock");if(!j){d.innerHTML="";return}
+if(!d.firstChild)d.innerHTML=`<div class="dk" data-a="go" data-p="downloads"><b></b><small></small><div class="prog"><i></i></div><span></span></div>`;
+d.querySelector("b").textContent=j.title;d.querySelector("small").textContent=j.state==="paused"?"Paused":j.msg||"Waiting";d.querySelector("i").style.width=j.pct*100+"%";d.querySelector("span").textContent=Math.round(j.pct*100)+"%"}
+
+/* ---------- pages ---------- */
+function card(i){const j=instJob(i),a=act(i);
+return `<div class="card" tabindex="0" data-a="open1" data-p="${i.id}"><div class="cv" style="background-image:${bgOf(i)}"></div><div class="cm">${i.icon?`<img class="ic" src="/f/${i.id}/icon?t=${T}&v=${encodeURIComponent(i.icon)}" alt="">`:""}<div><b>${esc(i.name)}</b><small>${esc(desc(i))}${i.running?" · running":""}</small></div>${j?`<button class="go" data-job="${j.id}" disabled>${Math.round(j.pct*100)}%</button>`:`<button class="go ${a==="kill"?"stop":""}" data-a="${a}" data-p="${i.id}" title="${a==="kill"?"Stop":a==="play"?"Play":"Install"}">${ic(a==="kill"?"stop":a==="play"?"play":"get")}</button>`}</div>${j?`<div class="prog cprog"><i id="cp-${i.id}" style="width:${j.pct*100}%"></i></div>`:""}</div>`}
+const verCard=v=>`<div class="card" tabindex="0" data-a="dlv" data-p="${esc(v.id)}"><div class="cv" style="background-image:${v.img?`url(${esc(v.img)}),`:""}${artFor("v"+v.id,v.id)}"></div><div class="cm"><div><b>${esc(v.id)}</b><small>${esc(v.date||"Release")}</small></div><span class="go">${ic("get")}</span></div></div>`;
+const foundHtml=()=>S.found.length?`<div class="sec"><h2>Games you copied in</h2></div>`+S.found.map(f=>`<div class="row found"><div class="g"><b>${esc(f.id)}</b><small>${cap(f.loader)} ${esc(f.mc)} · already on this computer</small></div><button class="btn pri sm" data-a="adopt" data-p="${esc(f.id)}">Add to library</button></div>`).join(""):"";
+const tip=()=>`<p class="tip">Already have a game downloaded? Copy its version folder into <b>${esc(S.gdir)}/versions</b> and it appears here. Your files are never overwritten. <a class="l" data-a="gfolder">Open that folder</a></p>`;
+function pageHome(draw){const c=selected(),f=S.found[0];let btn,pick="",side="";
+if(c){const a=act(c),j=instJob(c);
+btn=j?`<button class="play" disabled>${j.kind==="launch"?"Starting":"Installing"} <span data-job="${j.id}">${Math.round(j.pct*100)}%</span></button>`:`<button class="play ${a==="kill"?"stop":""}" data-a="${a}" data-p="${c.id}">${a==="kill"?"Stop":a==="play"?"Play":"Install"}</button>`;
+pick=`<button class="chip" data-a="menu"><i style="background-image:${bgOf(c)}"></i><span><b>${esc(c.name)}</b><small>${esc(desc(c))}</small></span></button>${S.menu?`<div class="menu">${recent().map(i=>`<button class="${i===c?"on":""}" data-a="choose" data-p="${i.id}"><b>${esc(i.name)}</b><br><small>${esc(desc(i))}</small></button>`).join("")}</div>`:""}`;
+side=`<button class="btn" data-a="open1" data-p="${c.id}">${ic("gear")}Manage</button>`}
+else{btn=`<button class="play" data-a="go" data-p="versions">Get a version</button>`;side=`<button class="btn" data-a="gfolder">${ic("folder")}Add my game</button>`}
+draw(`<div class="stage"><div class="mark"><h1>SimpleLauncher</h1><p>${c?esc(desc(c)):"Java Edition games"}</p></div>${f?`<div class="note"><span>Found your copied game <b>${esc(f.id)}</b></span><button class="btn pri sm" data-a="adopt" data-p="${esc(f.id)}">Add to library</button></div>`:""}<div class="playbar"><div class="pick">${pick}</div>${btn}<div class="side">${side}</div></div><button class="newsbtn" data-a="go" data-p="news">NEWS</button>${!S.custom&&!(c&&c.bg)&&slides().length>1?`<div class="dots">${slides().map((a,n)=>`<button class="${n===S.slide%slides().length?"on":""}" data-a="slide" data-p="${n}" title="Picture ${n+1}"></button>`).join("")}</div>`:""}</div>`)}
+function slide(n){S.slide=n;backdrop();document.querySelectorAll(".dots button").forEach((b,i)=>b.classList.toggle("on",i===n%slides().length))}
+setInterval(()=>{if(S.page==="home"&&!document.hidden&&slides().length>1)slide((S.slide+1)%slides().length)},15000);
+function libGrid(){const q=S.lq.toLowerCase(),l=recent().filter(i=>(S.lf==="all"||i.loader===S.lf)&&i.name.toLowerCase().includes(q));
+$("#lg").innerHTML=l.length?`<div class="grid">${l.map(card).join("")}</div>`:`<div class="empty"><b>${S.inst.length?"Nothing matches":"Your library is empty"}</b>${S.inst.length?"Try another name or filter.":"Press New game to download a version."}</div>`}
+function pageLibrary(draw){const lds=[...new Set(S.inst.map(i=>i.loader))];
+draw(`<div class="bar"><input id="l-q" class="grow" placeholder="Search your games" value="${esc(S.lq)}">${lds.length>1?`<div class="tabs">${["all",...lds].map(l=>`<div class="tab ${S.lf===l?"on":""}" data-a="lf" data-p="${l}">${cap(l)}</div>`).join("")}</div>`:""}<button class="btn" data-a="imp">Import modpack</button><button class="btn" data-a="gfolder">${ic("folder")}Game folder</button><button class="btn pri" data-a="go" data-p="versions">${ic("plus")}New game</button></div><div id="lg"></div>${foundHtml()}${tip()}`);libGrid()}
+function verGrid(){const el=$("#vg");if(!el)return;if(S.cat===null){el.innerHTML=`<div class="empty">Loading versions…</div>`;return}
+const l=S.cat.filter(v=>v.id.includes(S.vq.trim()));
+el.innerHTML=l.length?`<div class="grid">${l.slice(0,S.vn).map(verCard).join("")}</div>${l.length>S.vn?`<div class="acts" style="justify-content:center"><button class="btn" data-a="vmore">Show more</button></div>`:""}`:`<div class="empty"><b>No versions found</b>${S.cat.length?"Try another number.":"Connect to the internet once to load the list."}<br>${S.cat.length?"":`<button class="btn" data-a="vretry">Try again</button>`}</div>`}
+function pageVersions(draw){draw(`<div class="bar"><input id="v-q" class="grow" placeholder="Search versions, for example 1.20" value="${esc(S.vq)}"><button class="btn" data-a="newi">Custom or snapshot</button></div><div id="vg"></div>`);verGrid()}
+async function loadArt(){try{S.art=await api("/art")}catch(e){return}if(S.art.length){chrome();repaint()}}
+async function loadCat(){try{S.cat=await api("/catalog")}catch(e){S.cat=[]}if(S.page==="versions")verGrid();else if(S.page==="home"&&!$("#modal").innerHTML)pageHome(paint)}
+function newModal(){if(!S.vers.length)api("/versions").then(v=>{S.vers=v;if(v.length)newModal()}).catch(()=>toast("Offline: connect once to load the version list",1));modal(`<h2>Custom game</h2><div class="f"><span>Name</span><input id="n-name" placeholder="My survival world"></div>
+<div class="two"><div class="f"><span>Minecraft version</span><select id="n-mc">${S.vers.map(v=>`<option>${esc(v)}</option>`).join("")}</select></div><div class="f"><span>Mod loader</span><select id="n-ld">${loaders()}</select></div></div>
+<div class="two"><div class="f"><span>Memory (MB)</span><input id="n-ram" type="number" step="256" value="${S.set.ram}"></div><div class="f"><span>Loader version (optional)</span><input id="n-lv" placeholder="latest"></div></div>
+<label class="chk"><input type="checkbox" id="n-snap">Show snapshots</label><div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="create">Create and install</button></div>`)}
+const loaders=()=>["vanilla","fabric","forge","neoforge","quilt"].map(l=>`<option value="${l}">${cap(l)}</option>`).join("");
+function pageInstance(draw){const i=get(S.id);if(!i)return go("library");const id=i.id,a=act(i),j=instJob(i),tab=S.tab;
+let b;
+if(tab==="content")b=`<div class="bar"><button class="btn pri" data-a="brw" data-p="${id}">${ic("plus")}Add mods and packs</button><button class="btn" data-a="upd" data-p="${id}">Update all</button><button class="btn" data-a="open" data-p="${id}">${ic("folder")}Open folder</button></div>`+(i.mods.length?i.mods.map(m=>`<div class="row"><div class="g"><b>${esc(m.name)}</b><small>${esc(m.fileName)}</small></div><span class="pill">${esc(m.kind)}</span><button class="btn sm bad" data-a="rm" data-p="${id}" data-q="${m.projectId}">Remove</button></div>`).join(""):`<div class="empty"><b>No add-ons yet</b>Mods, resource packs and shaders you add show up here.</div>`);
+else b=`<div class="panel"><div class="f"><span>Name</span><input id="e-name" value="${esc(i.name)}"></div><div class="f"><span>Memory: <b id="e-rv">${i.ram}</b> MB</span><input id="e-ram" type="range" min="512" max="16384" step="256" value="${i.ram}" oninput="$('#e-rv').textContent=this.value"></div>
+<div class="f"><span>Java path (blank = automatic)</span><input id="e-java" value="${esc(i.java)}"></div><div class="f"><span>JVM arguments</span><input id="e-jvm" value="${esc(i.jvm)}" placeholder="-XX:+UseG1GC"></div><div class="f"><span>Game directory</span><input id="e-dir" value="${esc(i.dir)}"></div>
+<div class="acts" style="justify-content:flex-start"><button class="btn sm" data-a="pic" data-p="${id}" data-t="icon">Set icon</button><button class="btn sm" data-a="pic" data-p="${id}" data-t="bg">Set background</button><button class="btn sm" data-a="exp" data-p="${id}">Export modpack</button><button class="btn sm bad" data-a="del" data-p="${id}">Remove from launcher</button><button class="btn pri" style="margin-left:auto" data-a="save" data-p="${id}">Save</button></div></div>`;
+draw(`<div class="hero" style="background-image:${bgOf(i)};height:210px;margin-bottom:18px"><div><h1>${esc(i.name)}</h1><p>${esc(desc(i))} · ${i.ram} MB memory</p><div class="hb">${j?`<button class="btn pri xl" data-job="${j.id}" disabled>${Math.round(j.pct*100)}%</button>`:`<button class="btn xl ${a==="kill"?"bad":"pri"}" data-a="${a}" data-p="${id}">${ic(a==="kill"?"stop":a==="play"?"play":"get")}${a==="kill"?"Stop":a==="play"?"Play":"Install"}</button>`}</div></div></div><div class="tabs"><div class="tab ${tab==="content"?"on":""}" data-a="dtab" data-t="content">Content</div><div class="tab ${tab==="settings"?"on":""}" data-a="dtab" data-t="settings">Settings</div></div>${b}`)}
+async function pageBrowse(){const B=S.br,kinds={mods:"Mods",modpacks:"Modpacks",resourcepacks:"Resource packs",shaders:"Shaders",datapacks:"Datapacks"};
+if(B.inst&&!get(B.inst))B.inst="";
+show(`<div class="tabs">${Object.entries(kinds).map(([k,v])=>`<div class="tab ${B.kind===k?"on":""}" data-a="bk" data-p="${k}">${v}</div>`).join("")}</div>
+<div class="bar"><input id="b-q" class="grow" placeholder="Search ${kinds[B.kind].toLowerCase()}" value="${esc(B.q)}">
+${B.kind!=="modpacks"?`<select id="b-inst"><option value="">Install to…</option>${S.inst.map(i=>`<option value="${i.id}" ${B.inst===i.id?"selected":""}>${esc(i.name)}</option>`).join("")}</select>`:""}
+<select id="b-ver"><option value="">Any version</option>${S.vers.map(v=>`<option ${B.ver===v?"selected":""}>${esc(v)}</option>`).join("")}</select>
+${B.kind==="mods"?`<select id="b-ld">${["","fabric","forge","neoforge","quilt"].map(l=>`<option value="${l}" ${B.loader===l?"selected":""}>${l?cap(l):"Any loader"}</option>`).join("")}</select>`:""}
+<select id="b-sort">${[[2,"Popular"],[3,"Recently updated"],[6,"Most downloaded"],[4,"Name"]].map(([v,n])=>`<option value="${v}" ${B.sort==v?"selected":""}>${n}</option>`).join("")}</select></div><div id="res"><div class="empty">Searching…</div></div>`);
+await search()}
+let sq=0;
+async function search(more){const B=S.br,n=++sq;if(!more){B.idx=0}
+let r;try{r=await api("/cf/search?"+new URLSearchParams({kind:B.kind,q:B.q,ver:B.ver,loader:B.loader,sort:B.sort,index:B.idx}))}catch(e){if(n===sq&&$("#res"))$("#res").innerHTML=`<div class="empty"><b>Search failed</b>${esc(e.message)}</div>`;return}
+if(n!==sq||S.page!=="browse")return;S.items=more?S.items.concat(r.items):r.items;S.total=r.total;B.idx=S.items.length;
+$("#res").innerHTML=S.items.map(x=>`<div class="row"><img src="${esc(x.logo)}" alt="" loading="lazy"><div class="g"><b>${esc(x.name)}</b><small>${esc(x.summary)}</small><small>${esc(x.author)} · ${Intl.NumberFormat("en",{notation:"compact"}).format(x.downloads)} downloads</small></div><a class="l" data-a="url" data-p="${esc(x.url)}">Page</a><button class="btn pri sm" data-a="cfi" data-p="${x.id}">Install</button></div>`).join("")||`<div class="empty"><b>No results</b>Try another search or loosen the filters.</div>`;
+if(S.items.length<S.total)$("#res").insertAdjacentHTML("beforeend",`<div class="acts" style="justify-content:center"><button class="btn" data-a="more">Load more</button></div>`)}
+function jobHtml(j){return `<div class="row" id="jb-${j.id}" style="flex-wrap:wrap"><div class="g"><b>${esc(j.title)}</b><small class="jm">${esc(j.state==="error"?"Failed":j.msg||j.state)}</small></div><small class="jmb">${j.mb} MB</small>
+${j.state==="running"&&j.kind!=="launch"?`<button class="btn sm" data-a="jb" data-p="${j.id}" data-t="pause">Pause</button>`:""}${j.state==="paused"?`<button class="btn sm" data-a="jb" data-p="${j.id}" data-t="resume">Resume</button>`:""}${active(j)&&j.kind!=="launch"?`<button class="btn sm bad" data-a="jb" data-p="${j.id}" data-t="cancel">Cancel</button>`:""}
+${j.state==="error"||j.state==="cancelled"?`<button class="btn sm" data-a="jb" data-p="${j.id}" data-t="retry">Retry</button>`:""}${!active(j)?`<button class="btn sm" data-a="jb" data-p="${j.id}" data-t="dismiss">Dismiss</button>`:""}
+<div style="flex-basis:100%"><div class="prog"><i class="jp" style="width:${(j.state==="done"?1:j.pct)*100}%"></i></div>${j.warn.map(w=>`<div class="warn">${esc(w)}</div>`).join("")}${j.state==="error"?`<div class="err">${esc(j.err)}</div>`:""}</div></div>`}
+function pageDownloads(draw){draw(S.jobs.length?[...S.jobs].reverse().map(jobHtml).join(""):`<div class="empty"><b>No downloads</b>Installs and updates show up here with pause, resume and retry.</div>`)}
+async function pageNews(){show(`<div class="grid news" id="nw"><div class="empty">Loading…</div></div>`);
+try{const n=S.news||(S.news=await api("/news"));if(S.page!=="news")return;$("#nw").innerHTML=n.map(e=>`<div class="card" tabindex="0" data-a="nbody" data-p="${esc(e.path)}" data-t="${esc(e.title)}">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy">`:""}<div><b>${esc(e.title)}</b><br><small>${esc(e.type)} ${esc(e.version)} · ${esc((e.date||"").slice(0,10))}</small></div></div>`).join("")}catch(e){if($("#nw"))$("#nw").innerHTML=`<div class="empty"><b>You are offline</b>News needs a connection.</div>`}}
+const loginForm=p=>`<div class="f"><span>Username or email</span><input id="${p}-u" data-login="${p}" autocomplete="off"></div><div class="f"><span>Password (with 2FA: password:code)</span><input id="${p}-p" data-login="${p}" type="password"></div>`;
+function pageAccounts(draw){draw(S.acc.list.map(a=>`<div class="row"><div class="av">${esc(a.name[0].toUpperCase())}</div><div class="g"><b>${esc(a.name)}</b><small>Ely.by${a.id===S.acc.active?" · active":""}</small></div>${a.id===S.acc.active?"":`<button class="btn sm" data-a="use" data-p="${a.id}">Use</button>`}<button class="btn sm bad" data-a="rma" data-p="${a.id}">Remove</button></div>`).join("")+
+`<div class="panel" style="margin-top:16px"><h2 style="margin-bottom:14px">Add Ely.by account</h2>${loginForm("a")}<div class="acts" style="justify-content:space-between;align-items:center"><span>No account? <a class="l" data-a="url" data-p="https://account.ely.by/register">Make one</a></span><button class="btn pri" data-a="login" data-p="a">Sign in</button></div><p class="tip">Your password is only sent to authserver.ely.by. Only the access token is stored, in a private file.</p></div>`)}
+function pageSettings(draw){draw(`<div class="panel"><div class="f"><span>Default memory for new games: <b id="s-rv">${S.set.ram}</b> MB</span><input id="s-ram" type="range" min="1024" max="16384" step="256" value="${S.set.ram}" oninput="$('#s-rv').textContent=this.value"></div>
+<div class="f"><span>CurseForge API key ${S.set.custom_key?"(custom key in use)":"(built-in key in use)"}</span><input id="s-key" type="password" placeholder="Leave blank to use the built-in key"></div>
+<label class="chk"><input type="checkbox" id="s-mir" ${S.set.mirror?"checked":""}><span>Use the fast download mirror (BMCLAPI). Recommended where Mojang servers are slow or blocked. Falls back to the official servers automatically.</span></label><div class="f"><span>Data folder</span><input value="${esc(S.set.data)}" readonly></div><div class="acts"><button class="btn pri" data-a="sset">Save settings</button></div></div><div class="panel" style="margin-top:16px"><h2 style="margin-bottom:8px;font-size:16px">Background</h2><p style="color:var(--mu)">The built-in pictures change every 15 seconds on the Play screen. You can use your own picture instead.</p><div class="acts" style="justify-content:flex-start"><button class="btn" data-a="mybg">Choose picture</button><button class="btn" data-a="nobg">Use built-in pictures</button></div></div><p class="tip">SimpleLauncher 1.5.0 · © XMM AI Corporation · Minecraft artwork © Mojang AB. Not an official Minecraft product.</p>`)}
+const PAGES={home:pageHome,library:pageLibrary,versions:pageVersions,instance:pageInstance,browse:pageBrowse,news:pageNews,downloads:pageDownloads,accounts:pageAccounts,settings:pageSettings};
+function render(){chrome();PAGES[S.page](show)}
+const go=p=>{S.page=p;S.menu=false;closeM();render();if(p==="home"||p==="library")scan()};
+/* redraw in place; pages with forms or remote results are left alone */
+function repaint(){chrome();if($("#modal").innerHTML)return;if(document.activeElement&&document.activeElement.matches("main input")){if(S.page==="library")libGrid();return}if(["home","library","versions","instance","downloads"].includes(S.page)&&!(S.page==="instance"&&S.tab==="settings"))PAGES[S.page](paint)}
+async function refresh(){S.inst=await api("/instances");S.found=await api("/found");repaint()}
+async function scan(){try{const f=await api("/found");if(JSON.stringify(f)!==JSON.stringify(S.found)){S.found=f;repaint()}}catch(e){}}
+function signIn(then){S.then=then;modal(`<h2>Sign in to play</h2><p>Use your Ely.by account.</p>${loginForm("g")}<div class="acts" style="justify-content:space-between;align-items:center"><span><a class="l" data-a="url" data-p="https://account.ely.by/register">Make an account</a></span><span><button class="btn" data-a="close">Not now</button> <button class="btn pri" data-a="login" data-p="g">Sign in</button></span></div>`)}
+const launch=(id,skins)=>run(async()=>{closeM();await api(`/instances/${id}/launch`,{b:{skins}});await poll();repaint()});
+
+/* ---------- actions ---------- */
+const A={
+go:d=>go(d.p),slide:d=>slide(+d.p),
+menu:()=>{S.menu=!S.menu;pageHome(paint)},choose:d=>{S.sel=d.p;go("home")},
+mybg:()=>run(async()=>{const f=await pickFile("image/png,image/jpeg,image/webp");if(!f)return;const path=await upload(f);S.custom=(await api("/background",{b:{path}})).custom;chrome();toast("Background changed")}),
+nobg:()=>run(async()=>{S.custom=(await api("/background",{m:"DELETE"})).custom;chrome();pageSettings(paint)}),close:()=>{closeM();repaint()},ovc:(d,el,e)=>{if(e.target===el){closeM();repaint()}},
+open1:d=>{S.id=S.sel=d.p;S.tab="content";go("instance")},dtab:d=>{S.tab=d.t;PAGES.instance(paint)},busy:()=>{},
+lf:d=>{S.lf=d.p;pageLibrary(paint)},vmore:()=>{S.vn+=24;verGrid()},vretry:()=>{S.cat=null;verGrid();loadCat()},
+gfolder:()=>run(async()=>{await api("/gamefolder",{b:{}});toast("Copy your version folder here, then come back to Library")}),
+adopt:d=>run(async()=>{const i=await api("/found",{b:{id:d.p}});await refresh();toast(i.name+" added to your library")}),
+dlv:d=>modal(`<h2>Download Minecraft ${esc(d.p)}</h2><div class="f"><span>Name</span><input id="d-name" value="Minecraft ${esc(d.p)}"></div><div class="two"><div class="f"><span>Mod loader</span><select id="d-ld">${loaders()}</select></div><div class="f"><span>Memory (MB)</span><input id="d-ram" type="number" step="256" value="${S.set.ram}"></div></div><div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="dlgo" data-p="${esc(d.p)}">Download</button></div>`),
+dlgo:d=>run(async()=>{await api("/instances",{b:{name:$("#d-name").value,mc:d.p,loader:$("#d-ld").value,ram:$("#d-ram").value}});closeM();await poll();await refresh();go("downloads")}),
+imp:()=>run(async()=>{const f=await pickFile(".zip");if(!f)return;toast("Reading modpack…");const path=await upload(f);await api("/import",{b:{path}});await poll();go("downloads")}),
+newi:()=>newModal(),
+create:()=>run(async()=>{await api("/instances",{b:{name:$("#n-name").value,mc:$("#n-mc").value,loader:$("#n-ld").value,ram:$("#n-ram").value,loader_version:$("#n-lv").value}});closeM();await poll();await refresh();go("downloads")}),
+play:d=>{if(!S.acc.active)return signIn(d.p);if(S.skins)return launch(d.p,false);
+modal(`<h2>Download Ely.by skin support?</h2><p>It shows your Ely.by skin in the game. It is a small file and only downloads once.</p><div class="acts"><button class="btn" data-a="skin" data-p="${d.p}" data-t="0">No, just play</button><button class="btn pri" data-a="skin" data-p="${d.p}" data-t="1">Yes, download</button></div>`)},
+skin:d=>launch(d.p,d.t==="1"),
+kill:d=>run(async()=>{await api(`/instances/${d.p}/kill`,{b:{}});setTimeout(poll,600)}),
+upd:d=>run(async()=>{await api(`/instances/${d.p}/update`,{b:{}});await poll();repaint();toast("Download started")}),
+rm:d=>run(async()=>{await api(`/instances/${d.p}/remove`,{b:{project:d.q}});await refresh()}),
+open:d=>run(()=>api(`/instances/${d.p}/open`,{b:{}})),
+brw:d=>{const i=get(d.p);S.br={...S.br,inst:d.p,ver:i.mc,loader:i.loader==="vanilla"?"":i.loader,kind:"mods",q:""};go("browse")},
+save:d=>run(async()=>{await api("/instances/"+d.p,{b:{name:$("#e-name").value,ram:$("#e-ram").value,java:$("#e-java").value,jvm:$("#e-jvm").value,dir:$("#e-dir").value}});await refresh();PAGES.instance(paint);toast("Saved")}),
+pic:d=>run(async()=>{const f=await pickFile("image/*");if(!f)return;const path=await upload(f);await api(`/instances/${d.p}/${d.t}`,{b:{path}});await refresh();PAGES.instance(paint)}),
+exp:d=>run(async()=>{const r=await api(`/instances/${d.p}/export`,{b:{}});toast("Exported to "+r.path)}),
+del:d=>modal(`<h2>Remove from launcher?</h2><p>Only the library entry is removed. Your game files, worlds and mods stay on this computer.</p><div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn bad" data-a="delgo" data-p="${d.p}">Remove</button></div>`),
+delgo:d=>run(async()=>{const r=await api("/instances/"+d.p,{m:"DELETE"});closeM();S.inst=S.inst.filter(i=>i.id!==d.p);go("library");await refresh();toast(r.kept?"Removed. Files kept in "+r.kept:"Removed")}),
+bk:d=>{S.br.kind=d.p;pageBrowse()},more:()=>search(true),url:d=>ext(d.p),
+cfi:d=>run(async()=>{if(S.br.kind==="modpacks"){await api("/cfpack",{b:{project:d.p}});await poll();return go("downloads")}
+const i=S.br.inst;if(!i)return toast("Choose a game in “Install to…” first",1);await api(`/instances/${i}/install`,{b:{project:d.p,kind:S.br.kind}});toast("Download started");await poll()}),
+jb:d=>run(async()=>{await api(`/jobs/${d.p}/${d.t}`,{b:{}});await poll();if(S.page==="downloads")pageDownloads(paint)}),
+nbody:d=>run(async()=>{const r=await api("/news/body?path="+encodeURIComponent(d.p));modal(`<h2>${esc(d.t)}</h2><div class="body">${r.html}</div><div class="acts"><button class="btn" data-a="close">Close</button></div>`,1)}),
+use:d=>run(async()=>{S.acc=await api("/accounts/"+d.p,{b:{}});render()}),
+rma:d=>run(async()=>{S.acc=await api("/accounts/"+d.p,{m:"DELETE"});render()}),
+login:d=>run(async()=>{const p=d.p;S.acc=await api("/accounts",{b:{user:$(`#${p}-u`).value,pass:$(`#${p}-p`).value}});toast("Signed in");const next=S.then;S.then=null;if(p==="g"){closeM();chrome();if(next)A.play({p:next})}else render()})};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el&&A[el.dataset.a]){e.stopPropagation();closeDD();A[el.dataset.a](el.dataset,el,e)}});
+document.addEventListener("input",e=>{const id=e.target.id,v=e.target.value;if(id==="b-q"){S.br.q=v;clearTimeout(S.dt);S.dt=setTimeout(()=>search(),350)}else if(id==="l-q"){S.lq=v;libGrid()}else if(id==="v-q"){S.vq=v;S.vn=24;verGrid()}});
+document.addEventListener("change",e=>{const B=S.br,id=e.target.id;if(id==="b-ver"){B.ver=e.target.value;search()}else if(id==="b-ld"){B.loader=e.target.value;search()}else if(id==="b-sort"){B.sort=e.target.value;search()}
+else if(id==="b-inst"){B.inst=e.target.value;const i=get(B.inst);if(i){B.ver=i.mc;B.loader=i.loader==="vanilla"?"":i.loader;pageBrowse()}}
+else if(id==="n-snap")api("/versions?snap="+(e.target.checked?1:0)).then(v=>{S.vers=v;const s=$("#n-mc");s.innerHTML=v.map(x=>`<option>${esc(x)}</option>`).join("");const l=s.nextElementSibling.querySelector("span");l.textContent=v[0]||""})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();return repaint()}if(e.key!=="Enter")return;if(e.target.dataset.login)A.login({p:e.target.dataset.login});else if(e.target.matches(".card[data-a]"))e.target.click()});
+const closeDD=()=>document.querySelectorAll(".dd.open").forEach(x=>x.classList.remove("open"));
+document.addEventListener("click",closeDD);
+function enh(){document.querySelectorAll("select:not([data-e])").forEach(sel=>{sel.dataset.e=1;const d=document.createElement("div");d.className="dd";d.innerHTML='<button type="button" class="ddb"><span></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl"></div>';sel.after(d);const lab=()=>d.querySelector("span").textContent=sel.selectedOptions[0]?sel.selectedOptions[0].textContent:"";lab();const l=d.querySelector(".ddl");
+d.querySelector(".ddb").onclick=e=>{e.stopPropagation();const o=d.classList.contains("open");closeDD();if(!o){l.innerHTML=[...sel.options].map((o,i)=>`<div class="ddo ${o.selected?"on":""}" data-i="${i}">${esc(o.textContent)}</div>`).join("");d.classList.add("open");const on=l.querySelector(".on");on&&on.scrollIntoView({block:"center"})}};
+l.onclick=e=>{const o=e.target.closest(".ddo");if(!o)return;e.stopPropagation();sel.selectedIndex=+o.dataset.i;lab();closeDD();sel.dispatchEvent(new Event("change",{bubbles:true}))}})}
+new MutationObserver(enh).observe(document.body,{childList:true,subtree:true});
+
+window.addEventListener("focus",scan);
+document.addEventListener("click",e=>{if(S.menu&&!e.target.closest(".pick")){S.menu=false;repaint()}});
+/* ---------- polling ---------- */
+let sig="",rsig="",polling=false;
+async function poll(){if(polling)return;polling=true;try{const r=await api("/jobs");const old=S.jobs;S.jobs=r.jobs;S.running=r.running;S.skins=r.skins;
+const s=r.jobs.map(j=>j.id+j.state+j.warn.length).join(),rs=r.running.join();
+const ended=S.jobs.filter(j=>!active(j)&&!old.some(o=>o.id===j.id&&!active(o)));
+ended.forEach(j=>{if(j.state==="error")toast(j.title+": "+j.err,1);j.warn.slice(0,2).forEach(w=>toast(w,1));if(j.state==="done"&&j.kind==="launch")toast("Game started")});
+if(s!==sig||rs!==rsig){sig=s;rsig=rs;await refresh()}
+else{dock();r.jobs.forEach(j=>{const el=$("#jb-"+j.id);if(el){el.querySelector(".jp").style.width=(j.state==="done"?1:j.pct)*100+"%";if(active(j))el.querySelector(".jm").textContent=j.msg||j.state;el.querySelector(".jmb").textContent=j.mb+" MB"}const c=$("#cp-"+j.inst);if(c&&active(j))c.style.width=j.pct*100+"%";document.querySelectorAll(`[data-job="${j.id}"]`).forEach(x=>x.textContent=Math.round(j.pct*100)+"%")})}}catch(e){}finally{polling=false}}
+(async()=>{try{const b=await api("/boot");S.inst=b.instances;S.acc=b.accounts;S.set=b.settings;S.found=b.found;S.custom=b.custom;S.art=b.bundled;S.skins=b.skins;S.gdir=b.game_dir;render();
+loadArt();loadCat();api("/versions").then(v=>S.vers=v).catch(()=>{});setInterval(poll,1000);poll();if(!S.acc.list.length)signIn()}catch(e){document.body.textContent="Failed to start: "+e.message}})();
+</script></body></html>

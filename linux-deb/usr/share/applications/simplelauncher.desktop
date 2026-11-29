@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=SimpleLauncher
+Comment=Minecraft launcher powered by CurseForge
+Exec=simplelauncher
+Icon=simplelauncher
+Terminal=false
+Type=Application
+Categories=Game;
+StartupWMClass=simplelauncher
