@@ -1,6 +1,6 @@
 # SimpleLauncher
 
-A lightweight Minecraft launcher for Linux and Windows with CurseForge integration (Fabric, Forge, NeoForge, Quilt), Ely.by accounts, modpack import/export and resumable downloads.
+A lightweight cracked Minecraft launcher for Linux and Windows with CurseForge integration (Fabric, Forge, NeoForge, Quilt), Ely.by accounts, modpack import/export and resumable downloads.
 
 **Version 1.8.0** · by XMM AI Corporation
 
