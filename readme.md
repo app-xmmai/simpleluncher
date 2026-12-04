@@ -46,4 +46,4 @@ SimpleLauncher is an unofficial, fan-made project. It is **not** an official Min
 
 The bundled wallpapers are official Minecraft artwork. Minecraft and its artwork are trademarks and property of Mojang Studios / Microsoft. They are used here as provided by Mojang for download; see the [Minecraft Usage Guidelines](https://www.minecraft.net/usage-guidelines). If you redistribute this project, check that guideline page.
 
-© XMM AI Corporation   https://xmm-ai.com    https://simplelauncher.xmm-ai.com
+© XMM AI Corporation xmmai official site   https://xmm-ai.com    simplelauncher officiall site https://simplelauncher.xmm-ai.com
