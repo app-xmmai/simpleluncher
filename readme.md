@@ -2,9 +2,9 @@
 
 A lightweight cracked Minecraft launcher for Linux and Windows with CurseForge integration (Fabric, Forge, NeoForge, Quilt), Ely.by accounts, modpack import/export and resumable downloads.
 
-**Version 1.8.0** · by XMM AI Corporation
+**Version 1.13.1** · by XMM AI Corporation
 
-## What's new in 1.8
+## What's new in 1.13.1
 
 - Brand-new interface: sidebar navigation, your games list, big Play button, glass-style dialogs
 - Seven bundled Minecraft wallpapers used as backgrounds (rotating on the home screen, per-game on cards)
@@ -25,7 +25,7 @@ Grab the files from the [Releases](../../releases) page:
 ### Linux
 ```bash
 cd ~/Downloads
-sudo apt install ./simplelauncher_1_8_0_all.deb
+sudo apt install ./simplelauncher_1_13_1_all.deb
 simplelauncher
 ```
 Updating works the same way: installing the new `.deb` over the old one keeps your games and accounts.
@@ -42,7 +42,7 @@ Run `SimpleLauncher-1_8_0-windows.exe`. On the first run it needs internet to fe
 
 ## Credits and legal
 
-SimpleLauncher is an unofficial, fan-made project. It is **not** an official Minecraft product and is **not** approved by or associated with Mojang or Microsoft.
+SimpleLauncher is an unofficial, fan-made project. It is **not** an official Minecraft product and is **not** approved by or associated with Mojang or Microsoft. made by xmmai corpration xmm-ai.com simplelauncher.xmm-ai.com
 
 The bundled wallpapers are official Minecraft artwork. Minecraft and its artwork are trademarks and property of Mojang Studios / Microsoft. They are used here as provided by Mojang for download; see the [Minecraft Usage Guidelines](https://www.minecraft.net/usage-guidelines). If you redistribute this project, check that guideline page.
 
