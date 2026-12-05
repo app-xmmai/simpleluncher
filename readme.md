@@ -2,9 +2,9 @@
 
 A lightweight cracked Minecraft launcher for Linux and Windows with CurseForge integration (Fabric, Forge, NeoForge, Quilt), Ely.by accounts, modpack import/export and resumable downloads.
 
-**Version 1.13.1** · by XMM AI Corporation
+**Version 1.16.1** · by XMM AI Corporation
 
-## What's new in 1.13.1
+## What's new in 1.16.1
 
 - Brand-new interface: sidebar navigation, your games list, big Play button, glass-style dialogs
 - Seven bundled Minecraft wallpapers used as backgrounds (rotating on the home screen, per-game on cards)
