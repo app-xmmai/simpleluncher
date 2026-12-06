@@ -2,9 +2,9 @@
 
 A lightweight cracked Minecraft launcher for Linux and Windows with CurseForge integration (Fabric, Forge, NeoForge, Quilt), Ely.by accounts, modpack import/export and resumable downloads.
 
-**Version 1.16.6** · by XMM AI Corporation
+**Version 1.17.0** · by XMM AI Corporation
 
-## What's new in 1.16.6
+## What's new in 1.17.0
 
 - Brand-new interface: sidebar navigation, your games list, big Play button, glass-style dialogs
 - Seven bundled Minecraft wallpapers used as backgrounds (rotating on the home screen, per-game on cards)
@@ -17,22 +17,22 @@ Grab the files from the [Releases](../../releases) page:
 
 | Platform | File |
 |---|---|
-| Linux (Debian / Ubuntu / Mint) | `simplelauncher_1_16_6_all.deb` |
-| Windows 10/11 (64-bit) | `SimpleLauncher-1_16_6-windows.exe` |
+| Linux (Debian / Ubuntu / Mint) | `simplelauncher_1_17_0_all.deb` |
+| Windows 10/11 (64-bit) | `SimpleLauncher-1_17_0-windows.exe` |
 
 ## Install
 
 ### Linux
 ```bash
 cd ~/Downloads
-sudo apt install ./simplelauncher_1_16_6_all.deb
+sudo apt install ./simplelauncher_1_17_0_all.deb
 simplelauncher
 ```
 Updating works the same way: installing the new `.deb` over the old one keeps your games and accounts.
 Uninstall: `sudo apt remove simplelauncher`
 
 ### Windows
-Run `SimpleLauncher-1_16_6-windows.exe`. On the first run it needs internet to fetch a small Python runtime (skipped if Python is already installed). Chrome or Edge must be installed, because the launcher window uses it.
+Run `SimpleLauncher-1_17_0-windows.exe`. On the first run it needs internet to fetch a small Python runtime (skipped if Python is already installed). Chrome or Edge must be installed, because the launcher window uses it.
 
 ## Requirements
 
